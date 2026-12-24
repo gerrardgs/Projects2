@@ -1,0 +1,9 @@
+flask
+numpy
+pandas
+openpyxl
+# hanya untuk tombol Retrain dan pengujian:
+deap
+scipy
+scikit-learn
+pytest
