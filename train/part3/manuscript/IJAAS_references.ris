@@ -1,0 +1,603 @@
+TY  - JOUR
+AU  - de Onis, Mercedes
+AU  - Branca, Francesco
+TI  - Childhood stunting: a global perspective
+JO  - Maternal & Child Nutrition
+J2  - Matern. Child Nutr.
+PY  - 2016
+VL  - 12
+IS  - S1
+DO  - 10.1111/mcn.12231
+SP  - 12
+EP  - 26
+ID  - deonis
+ER  - 
+
+TY  - JOUR
+AU  - Leroy, Jef L
+AU  - Frongillo, Edward A
+TI  - Perspective: What Does Stunting Really Mean? A Critical Review of the Evidence
+JO  - Advances in Nutrition
+J2  - Adv. Nutr.
+PY  - 2019
+VL  - 10
+IS  - 2
+DO  - 10.1093/advances/nmy101
+SP  - 196
+EP  - 204
+ID  - leroy
+ER  - 
+
+TY  - JOUR
+AU  - WHO Multicentre Growth Reference Study Group
+TI  - WHO Child Growth Standards based on length/height, weight and age
+JO  - Acta Paediatrica
+J2  - Acta Paediatr.
+PY  - 2006
+VL  - 95
+IS  - S450
+DO  - 10.1111/j.1651-2227.2006.tb02378.x
+SP  - 76
+EP  - 85
+ID  - who
+ER  - 
+
+TY  - RPRT
+AU  - Health Development Policy Agency (BKPK), Ministry of Health of the Republic of Indonesia
+TI  - Stunting in Indonesia and its determinants: Indonesian Health Survey (SKI) 2023 nutrition factsheet
+UR  - https://repository.badankebijakan.kemkes.go.id/id/eprint/5530/1/06%20factsheet%20Gizi%20SKI_English.pdf
+PB  - Ministry of Health of the Republic of Indonesia
+CY  - Jakarta, Indonesia
+ID  - ski
+ER  - 
+
+TY  - JOUR
+AU  - Rao, Bhagyajyothi
+AU  - Rashid, Muhammad
+AU  - Hasan, Md Gulzarull
+AU  - Thunga, Girish
+TI  - Machine Learning in Predicting Child Malnutrition: A Meta-Analysis of Demographic and Health Surveys Data
+JO  - International Journal of Environmental Research and Public Health
+J2  - Int. J. Environ. Res. Public Health
+PY  - 2025
+VL  - 22
+IS  - 3
+DO  - 10.3390/ijerph22030449
+SP  - 449
+ID  - rao
+ER  - 
+
+TY  - CONF
+AU  - Erda, Gustriza
+AU  - Yolanda, Anne Mudya
+AU  - Adnan, Arisman
+AU  - Alika, Elsa Riesta
+AU  - Erda, Zulya
+TI  - Advanced Machine Learning Techniques for Stunting Classification Using a Stacking Ensemble Approach
+T2  - 2024 4th International Conference on Electrical Engineering and Informatics (ICon EEI)
+PY  - 2024
+DO  - 10.1109/IConEEI64414.2024.10747922
+SP  - 79
+EP  - 84
+ID  - erda
+ER  - 
+
+TY  - JOUR
+AU  - Sugihartono, Tri
+AU  - Wijaya, Benny
+AU  - Marini
+AU  - Alkayess, Ahmad Paqih
+AU  - Anugerah, Hendra Agustian
+TI  - Optimizing Stunting Detection through SMOTE and Machine Learning: a Comparative Study of XGBoost, Random Forest, SVM, and k-NN
+JO  - Journal of Applied Data Sciences
+J2  - J. Appl. Data Sci.
+PY  - 2025
+VL  - 6
+IS  - 1
+DO  - 10.47738/jads.v6i1.494
+SP  - 667
+EP  - 682
+ID  - sugi
+ER  - 
+
+TY  - JOUR
+AU  - Hamid, Maulana As'an
+AU  - Subhiyakto, Egia Rosi
+TI  - Performance Comparison of Random Forest, SVM, and XGBoost Algorithms with SMOTE for Stunting Prediction
+JO  - Journal of Applied Informatics and Computing
+J2  - J. Appl. Informatics Comput.
+PY  - 2025
+VL  - 9
+IS  - 4
+DO  - 10.30871/jaic.v9i4.9701
+SP  - 1163
+EP  - 1169
+ID  - hamid
+ER  - 
+
+TY  - JOUR
+AU  - Adzim, Fauzan
+AU  - Budianita, Elvia
+AU  - Nazir, Alwis
+AU  - Syafria, Fadhilah
+TI  - Klasifikasi status stunting balita menggunakan metode C4.5 berbasis web
+JO  - ZONAsi: Jurnal Sistem Informasi
+J2  - ZONAsi: J. Sist. Inf.
+PY  - 2023
+VL  - 5
+IS  - 3
+DO  - 10.31849/zn.v5i3.15828
+SP  - 215
+EP  - 225
+ID  - adzim
+ER  - 
+
+TY  - JOUR
+AU  - Adi Irawan, Moh. Azis
+AU  - Habib, Ahmad
+TI  - Pengembangan sistem berbasis web untuk deteksi kasus stunting
+JO  - JATI (Jurnal Mahasiswa Teknik Informatika)
+J2  - JATI (J. Mhs. Tek. Inform.)
+PY  - 2025
+VL  - 9
+IS  - 5
+DO  - 10.36040/jati.v9i5.15100
+SP  - 8666
+EP  - 8673
+ID  - irawan
+ER  - 
+
+TY  - JOUR
+AU  - Inayah, Nurul
+AU  - Setiawan, R Rhoedy
+AU  - Muzid, Syafiul
+TI  - Sistem Monitoring Gizi dan Pertumbuhan Balita untuk Pencegahan Stunting di Posyandu Desa Cendono Kabupaten Kudus
+JO  - Jurnal Nasional Komputasi dan Teknologi Informasi (JNKTI)
+J2  - J. Nas. Komputasi Teknol. Inf.
+PY  - 2025
+VL  - 8
+IS  - 1
+DO  - 10.32672/jnkti.v8i1.8761
+ID  - inayah
+ER  - 
+
+TY  - JOUR
+AU  - Alam, Md. Moddassir
+AU  - Khan, Asif Irshad
+AU  - Zafar, Aasim
+AU  - Sohail, Mohammad
+AU  - Ahmad, Mohammad Tauheed
+AU  - Azim, Rezaul
+TI  - Advancing Nutritional Status Classification With Hybrid Artificial Intelligence: A Novel Methodological Approach
+JO  - Brain and Behavior
+J2  - Brain Behav.
+PY  - 2025
+VL  - 15
+IS  - 5
+DO  - 10.1002/brb3.70548
+SP  - e70548
+C7  - e70548
+ID  - alam
+ER  - 
+
+TY  - JOUR
+AU  - Ananda, Putri Rizky
+AU  - Sriani
+TI  - Sistem Pakar Diagnosis Stunting pada Balita Menggunakan Metode Forward Chaining dan Logika Fuzzy Sugeno
+JO  - Jurnal Teknologi Sistem Informasi dan Aplikasi
+J2  - J. Teknol. Sist. Inf. Apl.
+PY  - 2024
+VL  - 7
+IS  - 1
+DO  - 10.32493/jtsi.v7i1.38245
+SP  - 200
+EP  - 216
+ID  - ananda
+ER  - 
+
+TY  - JOUR
+AU  - Fua, Andreas Curtis Hopper
+AU  - Kaesmetan, Yampi R.
+TI  - Penerapan metode fuzzy Mamdani untuk pemetaan stunting di Kabupaten Ende
+JO  - Jurnal Publikasi Manajemen Informatika
+J2  - J. Publ. Manaj. Inform.
+PY  - 2025
+VL  - 4
+IS  - 3
+DO  - 10.55606/jupumi.v4i3.4172
+SP  - 278
+EP  - 292
+ID  - fua
+ER  - 
+
+TY  - JOUR
+AU  - Takagi, Tomohiro
+AU  - Sugeno, Michio
+TI  - Fuzzy identification of systems and its applications to modeling and control
+JO  - IEEE Transactions on Systems, Man, and Cybernetics
+J2  - IEEE Trans. Syst., Man, Cybern.
+PY  - 1985
+VL  - SMC-15
+IS  - 1
+DO  - 10.1109/TSMC.1985.6313399
+SP  - 116
+EP  - 132
+ID  - ts
+ER  - 
+
+TY  - JOUR
+AU  - Cordón, Oscar
+TI  - A historical review of evolutionary learning methods for Mamdani-type fuzzy rule-based systems: Designing interpretable genetic fuzzy systems
+JO  - International Journal of Approximate Reasoning
+J2  - Int. J. Approx. Reason.
+PY  - 2011
+VL  - 52
+IS  - 6
+DO  - 10.1016/j.ijar.2011.03.004
+SP  - 894
+EP  - 913
+ID  - cordon
+ER  - 
+
+TY  - JOUR
+AU  - Elghamrawy, Sally M.
+AU  - Hassanien, Aboul Ella
+TI  - A hybrid Genetic–Grey Wolf Optimization algorithm for optimizing Takagi–Sugeno–Kang fuzzy systems
+JO  - Neural Computing and Applications
+J2  - Neural Comput. Appl.
+PY  - 2022
+VL  - 34
+IS  - 19
+DO  - 10.1007/s00521-022-07356-5
+SP  - 17051
+EP  - 17069
+ID  - elgh
+ER  - 
+
+TY  - JOUR
+AU  - Jang, J.-S.R.
+TI  - ANFIS: adaptive-network-based fuzzy inference system
+JO  - IEEE Transactions on Systems, Man, and Cybernetics
+J2  - IEEE Trans. Syst., Man, Cybern.
+PY  - 1993
+VL  - 23
+IS  - 3
+DO  - 10.1109/21.256541
+SP  - 665
+EP  - 685
+ID  - anfis
+ER  - 
+
+TY  - JOUR
+AU  - Ghahramani, Marzieh
+AU  - Shiri, Nabiollah
+TI  - An adaptive neuro‐fuzzy inference system optimized by genetic algorithm for brain tumour detection in magnetic resonance images
+JO  - IET Image Processing
+J2  - IET Image Process.
+PY  - 2024
+VL  - 18
+IS  - 5
+DO  - 10.1049/ipr2.13031
+SP  - 1358
+EP  - 1372
+ID  - ghah
+ER  - 
+
+TY  - JOUR
+AU  - Rashed, Baidaa Mutasher
+AU  - Popescu, Nirvana
+TI  - Medical Image-Based Diagnosis Using a Hybrid Adaptive Neuro-Fuzzy Inferences System (ANFIS) Optimized by GA with a Deep Network Model for Features Extraction
+JO  - Mathematics
+J2  - Mathematics
+PY  - 2024
+VL  - 12
+IS  - 5
+DO  - 10.3390/math12050633
+SP  - 633
+ID  - rashed
+ER  - 
+
+TY  - JOUR
+AU  - Gacto, M.J.
+AU  - Alcalá, R.
+AU  - Herrera, F.
+TI  - Interpretability of linguistic fuzzy rule-based systems: An overview of interpretability measures
+JO  - Information Sciences
+J2  - Inf. Sci.
+PY  - 2011
+VL  - 181
+IS  - 20
+DO  - 10.1016/j.ins.2011.02.021
+SP  - 4340
+EP  - 4360
+ID  - gacto
+ER  - 
+
+TY  - JOUR
+AU  - Rudin, Cynthia
+TI  - Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead
+JO  - Nature Machine Intelligence
+J2  - Nat. Mach. Intell.
+PY  - 2019
+VL  - 1
+IS  - 5
+DO  - 10.1038/s42256-019-0048-x
+SP  - 206
+EP  - 215
+ID  - rudin
+ER  - 
+
+TY  - JOUR
+AU  - Varma, Sudhir
+AU  - Simon, Richard
+TI  - Bias in error estimation when using cross-validation for model selection
+JO  - BMC Bioinformatics
+J2  - BMC Bioinformatics
+PY  - 2006
+VL  - 7
+DO  - 10.1186/1471-2105-7-91
+SP  - 91
+C7  - 91
+ID  - varma
+ER  - 
+
+TY  - JOUR
+AU  - Van Calster, Ben
+AU  - McLernon, David J.
+AU  - van Smeden, Maarten
+AU  - Wynants, Laure
+AU  - Steyerberg, Ewout W.
+TI  - Calibration: the Achilles heel of predictive analytics
+JO  - BMC Medicine
+J2  - BMC Med.
+PY  - 2019
+VL  - 17
+DO  - 10.1186/s12916-019-1466-7
+SP  - 230
+C7  - 230
+ID  - vancal
+ER  - 
+
+TY  - JOUR
+AU  - Collins, Gary S
+AU  - Moons, Karel G M
+AU  - Dhiman, Paula
+AU  - Riley, Richard D
+AU  - Beam, Andrew L
+AU  - Van Calster, Ben
+AU  - Ghassemi, Marzyeh
+AU  - Liu, Xiaoxuan
+AU  - Reitsma, Johannes B
+AU  - van Smeden, Maarten
+AU  - Boulesteix, Anne-Laure
+AU  - Camaradou, Jennifer Catherine
+AU  - Celi, Leo Anthony
+AU  - Denaxas, Spiros
+AU  - Denniston, Alastair K
+AU  - Glocker, Ben
+AU  - Golub, Robert M
+AU  - Harvey, Hugh
+AU  - Heinze, Georg
+AU  - Hoffman, Michael M
+AU  - Kengne, André Pascal
+AU  - Lam, Emily
+AU  - Lee, Naomi
+AU  - Loder, Elizabeth W
+AU  - Maier-Hein, Lena
+AU  - Mateen, Bilal A
+AU  - McCradden, Melissa D
+AU  - Oakden-Rayner, Lauren
+AU  - Ordish, Johan
+AU  - Parnell, Richard
+AU  - Rose, Sherri
+AU  - Singh, Karandeep
+AU  - Wynants, Laure
+AU  - Logullo, Patricia
+TI  - TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods
+JO  - BMJ
+J2  - BMJ
+PY  - 2024
+VL  - 385
+DO  - 10.1136/bmj-2023-078378
+SP  - e078378
+ID  - tripod
+ER  - 
+
+TY  - JOUR
+AU  - van Buuren, Stef
+AU  - Groothuis-Oudshoorn, Karin
+TI  - mice: Multivariate imputation by chained equations in R
+JO  - Journal of Statistical Software
+J2  - J. Stat. Softw.
+PY  - 2011
+VL  - 45
+IS  - 3
+DO  - 10.18637/jss.v045.i03
+ID  - mice
+ER  - 
+
+TY  - JOUR
+AU  - Sisk, Rose
+AU  - Sperrin, Matthew
+AU  - Peek, Niels
+AU  - van Smeden, Maarten
+AU  - Martin, Glen Philip
+TI  - Imputation and missing indicators for handling missing data in the development and deployment of clinical prediction models: A simulation study
+JO  - Statistical Methods in Medical Research
+J2  - Stat. Methods Med. Res.
+PY  - 2023
+VL  - 32
+IS  - 8
+DO  - 10.1177/09622802231165001
+SP  - 1461
+EP  - 1477
+ID  - sisk
+ER  - 
+
+TY  - JOUR
+AU  - Perez-Lebel, Alexandre
+AU  - Varoquaux, Gaël
+AU  - Le Morvan, Marine
+AU  - Josse, Julie
+AU  - Poline, Jean-Baptiste
+TI  - Benchmarking missing-values approaches for predictive models on health databases
+JO  - GigaScience
+J2  - GigaScience
+PY  - 2022
+VL  - 11
+DO  - 10.1093/gigascience/giac013
+SP  - giac013
+C7  - giac013
+ID  - perez
+ER  - 
+
+TY  - JOUR
+AU  - Gabrys, Bogdan
+TI  - Neuro-fuzzy approach to processing inputs with missing values in pattern recognition problems
+JO  - International Journal of Approximate Reasoning
+J2  - Int. J. Approx. Reason.
+PY  - 2002
+VL  - 30
+IS  - 3
+DO  - 10.1016/S0888-613X(02)00070-1
+SP  - 149
+EP  - 179
+ID  - gabrys
+ER  - 
+
+TY  - CONF
+AU  - Sebastian, Gerrard
+AU  - Safitri, Pima Hani
+AU  - Fauzi, Muhammad Dzulfikar
+AU  - Ayue, Heti Ira
+TI  - When prediction errors become evidence: Interpreting fuzzy-GA stunting failure in low-prevalence regions
+T2  - 2026 13th International Conference on ICT for Smart Society (ICISS)
+PY  - 2026
+CY  - Bandung, Indonesia
+N1  - IEEE Xplore document 11715298; author order, pages and DOI to be confirmed
+ID  - iciss
+ER  - 
+
+TY  - JOUR
+AU  - Fewtrell, Mary
+AU  - Bronsky, Jiri
+AU  - Campoy, Cristina
+AU  - Domellöf, Magnus
+AU  - Embleton, Nicholas
+AU  - Fidler Mis, Nataša
+AU  - Hojsak, Iva
+AU  - Hulst, Jessie M.
+AU  - Indrio, Flavia
+AU  - Lapillonne, Alexandre
+AU  - Molgaard, Christian
+TI  - Complementary feeding: A position paper by the European Society for Paediatric Gastroenterology, Hepatology, and Nutrition (ESPGHAN) Committee on Nutrition
+JO  - Journal of Pediatric Gastroenterology and Nutrition
+J2  - J. Pediatr. Gastroenterol. Nutr.
+PY  - 2017
+VL  - 64
+IS  - 1
+DO  - 10.1097/MPG.0000000000001454
+SP  - 119
+EP  - 132
+ID  - fewtrell
+ER  - 
+
+TY  - JOUR
+AU  - Fortin, Félix-Antoine
+AU  - De Rainville, François-Michel
+AU  - Gardner, Marc-André
+AU  - Parizeau, Marc
+AU  - Gagné, Christian
+TI  - DEAP: Evolutionary algorithms made easy
+JO  - Journal of Machine Learning Research
+J2  - J. Mach. Learn. Res.
+PY  - 2012
+VL  - 13
+IS  - 70
+UR  - https://jmlr.org/papers/v13/fortin12a.html
+SP  - 2171
+EP  - 2175
+ID  - deap
+ER  - 
+
+TY  - CONF
+AU  - Kingma, Diederik P.
+AU  - Ba, Jimmy
+TI  - Adam: A method for stochastic optimization
+T2  - 3rd International Conference on Learning Representations (ICLR)
+PY  - 2015
+DO  - 10.48550/arXiv.1412.6980
+CY  - San Diego, CA, USA
+ID  - adam
+ER  - 
+
+TY  - JOUR
+AU  - Cohen, Jacob
+TI  - Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit
+JO  - Psychological Bulletin
+J2  - Psychol. Bull.
+PY  - 1968
+VL  - 70
+IS  - 4
+DO  - 10.1037/h0026256
+SP  - 213
+EP  - 220
+ID  - kappa
+ER  - 
+
+TY  - JOUR
+AU  - Field, C. A.
+AU  - Welsh, A. H.
+TI  - Bootstrapping Clustered Data
+JO  - Journal of the Royal Statistical Society Series B: Statistical Methodology
+J2  - J. R. Stat. Soc. Ser. B Stat. Methodol.
+PY  - 2007
+VL  - 69
+IS  - 3
+DO  - 10.1111/j.1467-9868.2007.00593.x
+SP  - 369
+EP  - 390
+ID  - fieldwelsh
+ER  - 
+
+TY  - JOUR
+AU  - Pedregosa, Fabian
+AU  - Varoquaux, Gaël
+AU  - Gramfort, Alexandre
+AU  - Michel, Vincent
+AU  - Thirion, Bertrand
+AU  - Grisel, Olivier
+AU  - Blondel, Mathieu
+AU  - Prettenhofer, Peter
+AU  - Weiss, Ron
+AU  - Dubourg, Vincent
+AU  - Vanderplas, Jake
+AU  - Passos, Alexandre
+AU  - Cournapeau, David
+AU  - Brucher, Matthieu
+AU  - Perrot, Matthieu
+AU  - Duchesnay, Édouard
+TI  - Scikit-learn: Machine learning in Python
+JO  - Journal of Machine Learning Research
+J2  - J. Mach. Learn. Res.
+PY  - 2011
+VL  - 12
+IS  - 85
+UR  - https://jmlr.org/papers/v12/pedregosa11a.html
+SP  - 2825
+EP  - 2830
+ID  - sklearn
+ER  - 
+
+TY  - JOUR
+AU  - Balayla, Jacques
+TI  - On the formalism of the screening paradox
+JO  - PLOS ONE
+J2  - PLoS One
+PY  - 2021
+VL  - 16
+IS  - 9
+DO  - 10.1371/journal.pone.0256645
+SP  - e0256645
+ID  - balayla
+ER  - 
