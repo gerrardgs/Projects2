@@ -1,0 +1,20 @@
+                    auroc  auroc_lo  auroc_hi
+arm                                          
+A0_init             0.565     0.485     0.637
+A1_GA               0.671     0.602     0.732
+B1_grad_only        0.782     0.732     0.832
+B2_GA+cons          0.829     0.777     0.876
+B2b_GA+MF           0.682     0.617     0.741
+B3_FULL             0.847     0.800     0.889
+B3_free_readout     0.885     0.847     0.918
+B3_weak             0.826     0.779     0.874
+B3_strong           0.866     0.823     0.902
+B3_vstrong          0.756     0.697     0.803
+B3_nested           0.859     0.817     0.896
+B4a_no_penalty      0.806     0.755     0.854
+B4b_no_expert_init  0.769     0.715     0.821
+B5_class_tied       0.699     0.636     0.756
+L1_logreg           0.950     0.927     0.970
+L2_hgb              0.932     0.901     0.960
+main sec 113
+
