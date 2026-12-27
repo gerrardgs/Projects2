@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, send_file
 import pandas as pd
 import numpy as np
 import json
 import os
 import csv
+import glob
+import hashlib
+import itertools
 import sys
 import math
 import shutil
@@ -311,19 +314,29 @@ def fuzzify(usia, z_tb, z_bb, mpasi, jk, mf):
     }
 
 
-def evaluate_rules(mu, cons):
+def fire_rules(mu):
+    """Aturan yang aktif beserta kuat aktivasinya: daftar (w, aturan)."""
     fired = []
-    for usia_c, tb_c, bb_c, mpasi_c, _ in RULES_108:
+    for rule in RULES_108:
+        usia_c, tb_c, bb_c, mpasi_c, _ = rule
         w = min(mu['usia'][usia_c], mu['tb'][tb_c], mu['bb'][bb_c], mu['mpasi'][mpasi_c])
         if w > 0:
-            fired.append((w, cons[(usia_c, tb_c, bb_c, mpasi_c)]))
+            fired.append((w, rule))
     return fired
 
 
-def defuzzify_sugeno(fired_rules):
+def evaluate_rules(mu, cons):
+    return [(w, cons[rule[:4]]) for w, rule in fire_rules(mu)]
+
+
+def weighted_mean(fired_rules):
     if not fired_rules:
         return FALLBACK
-    return round(sum(w * c for w, c in fired_rules) / sum(w for w, _ in fired_rules), 2)
+    return sum(w * c for w, c in fired_rules) / sum(w for w, _ in fired_rules)
+
+
+def defuzzify_sugeno(fired_rules):
+    return round(weighted_mean(fired_rules), 2)
 
 
 def get_priority_flag(risk_score):
@@ -342,6 +355,94 @@ def get_priority_flag(risk_score):
     return max(mu_out, key=mu_out.get)
 
 
+# ============================================================================
+# PENJELASAN SKOR (EXPLAINABLE AI)
+# ============================================================================
+# Tiga penjelasan, semuanya dihitung dari model yang sama dan tidak mengubah skor:
+#   1. Aturan: skor Sugeno adalah rata-rata berbobot, jadi sumbangan tiap aturan (w * konsekuen / jumlah w) bila
+#      dijumlahkan tepat sama dengan skor.
+#   2. Masukan: nilai Shapley eksak terhadap satu anak acuan (umur dan jenis kelamin sama, tinggi dan berat tepat pada
+#      kurva acuan model, MP-ASI mulai 6 bulan). Jumlahnya tepat sama dengan skor anak dikurangi skor acuan.
+#   3. Batas keputusan (kontrafaktual): tinggi terdekat yang mengubah hasil Normal/Stunting bila masukan lain tetap.
+#      Bila jaraknya tidak lebih dari 0,7 cm, hasil dapat berubah hanya karena galat ukur. Angka 0,7 cm adalah selisih
+#      maksimum dua pengukur pada WHO Multicentre Growth Reference Study (dikutip di doi 10.1186/s12887-016-0725-4).
+SET_LABELS = {
+    'usia':  {'Muda': 'muda', 'Sedang': 'sedang', 'Tua': 'tua'},
+    'tb':    {'Pendek': 'pendek', 'Normal': 'normal', 'Tinggi': 'tinggi'},
+    'bb':    {'Kurang': 'kurang', 'Normal': 'normal', 'Lebih': 'lebih', 'Obesitas': 'sangat lebih'},
+    'mpasi': {'TerlaCepat': 'terlalu cepat', 'Normal': 'tepat waktu', 'Lambat': 'terlambat'},
+}
+INPUT_LABELS = {'tb': 'Tinggi badan menurut umur', 'bb': 'Berat badan menurut umur', 'mpasi': 'Waktu mulai MP-ASI'}
+REFERENCE_CHILD = {'tb': 0.0, 'bb': 0.0, 'mpasi': 6.0}
+MAX_RULES_SHOWN = 5
+MEASUREMENT_TOLERANCE_CM = 0.7
+BOUNDARY_SEARCH_CM = 10
+
+
+def shapley(value, names):
+    """Nilai Shapley eksak. value(himpunan masukan yang memakai nilai anak) mengembalikan skor."""
+    n, out = len(names), {}
+    for name in names:
+        others = [m for m in names if m != name]
+        out[name] = sum(
+            math.factorial(k) * math.factorial(n - k - 1) / math.factorial(n) * (value({*c, name}) - value({*c}))
+            for k in range(n) for c in itertools.combinations(others, k))
+    return out
+
+
+def explain(usia, jk, z_tb, z_bb, mpasi, model):
+    """Penjelasan satu skor. mpasi: hasil feeding_premise (None bila tidak diketahui). None bila tidak ada aturan aktif."""
+    mf, cons = model['_mf'], model['_cons']
+    mu = fuzzify(usia, z_tb, z_bb, mpasi, jk, mf)
+    fired = fire_rules(mu)
+    if not fired:
+        return None
+    total = sum(w for w, _ in fired)
+    rules = sorted(({
+        'jika': {'usia': SET_LABELS['usia'][r[0]], 'tb': SET_LABELS['tb'][r[1]], 'bb': SET_LABELS['bb'][r[2]],
+                 'mpasi': SET_LABELS['mpasi'][r[3]]},
+        'aktivasi': round(w, 3), 'bobot_persen': round(100 * w / total, 1),
+        'konsekuen_awal': CONSEQUENTS[r[4]], 'konsekuen_terlatih': round(cons[r[:4]], 1),
+        'sumbangan': round(w * cons[r[:4]] / total, 2)} for w, r in fired), key=lambda d: -d['bobot_persen'])
+
+    child = {'tb': z_tb, 'bb': z_bb, 'mpasi': mpasi}
+    names = [k for k in child if child[k] is not None]     # masukan yang tidak diketahui tidak diberi sumbangan
+
+    def value(used):
+        v = {k: child[k] if k in used or k not in names else REFERENCE_CHILD[k] for k in child}
+        return weighted_mean(evaluate_rules(fuzzify(usia, v['tb'], v['bb'], v['mpasi'], jk, mf), cons))
+
+    phi = shapley(value, names)
+    return {
+        'aturan': rules,
+        'keanggotaan': {k: {SET_LABELS[k][s]: round(m, 3) for s, m in mu[k].items()} for k in mu
+                        if not (k == 'mpasi' and mpasi is None)},
+        'indeks': {'tb': round(z_tb, 2), 'bb': round(z_bb, 2)},
+        'skor_acuan': round(value(set()), 2),
+        'masukan': sorted(({'kode': k, 'nama': INPUT_LABELS[k], 'poin': round(v, 2) + 0.0} for k, v in phi.items()),
+                          key=lambda d: -abs(d['poin'])),
+        'mpasi_diketahui': mpasi is not None,
+    }
+
+
+def height_boundary(usia, jk, tb_cm, z_bb, mpasi, model):
+    """Tinggi terdekat (langkah 0,1 cm) yang mengubah hasil Normal/Stunting, atau None bila tidak ada dalam 10 cm."""
+    mf, cons = model['_mf'], model['_cons']
+
+    def normal(tb):
+        mu = fuzzify(usia, normalise(tb, usia, jk, 'tb', model), z_bb, mpasi, jk, mf)
+        return get_priority_flag(defuzzify_sugeno(evaluate_rules(mu, cons))) == 'Normal'
+
+    now = normal(tb_cm)
+    for step in range(1, BOUNDARY_SEARCH_CM * 10 + 1):
+        for sign in (1, -1) if not now else (-1, 1):
+            tb = round(tb_cm + sign * step / 10, 2)
+            if LIMITS['tb'][0] <= tb <= LIMITS['tb'][1] and normal(tb) != now:
+                return {'tinggi': tb, 'selisih': step / 10, 'menjadi': 'Stunting' if now else 'Normal',
+                        'dekat': step / 10 <= MEASUREMENT_TOLERANCE_CM}
+    return None
+
+
 def predict(usia, jk, tb_cm, bb_gram, pbl_cm, mpasi_bulan, model, who_lookup):
     # Z-Score Lahir
     z_lahir, label_lahir = get_zscore_lahir(jk, pbl_cm, who_lookup)
@@ -352,7 +453,8 @@ def predict(usia, jk, tb_cm, bb_gram, pbl_cm, mpasi_bulan, model, who_lookup):
     # Fuzzy Inference pada tinggi dan berat yang sudah dinormalisasi menurut umur dan jenis kelamin
     z_tb = normalise(tb_cm, usia, jk, 'tb', model)
     z_bb = normalise(bb_gram, usia, jk, 'bb', model)
-    fired = evaluate_rules(fuzzify(usia, z_tb, z_bb, feeding_premise(mpasi_bulan, usia), jk, model['_mf']), model['_cons'])
+    mpasi = feeding_premise(mpasi_bulan, usia)
+    fired = evaluate_rules(fuzzify(usia, z_tb, z_bb, mpasi, jk, model['_mf']), model['_cons'])
     risk_score = defuzzify_sugeno(fired)
     priority_flag = get_priority_flag(risk_score)
     fuzzy_label = 'Normal' if priority_flag == 'Normal' else 'Stunting'
@@ -363,6 +465,12 @@ def predict(usia, jk, tb_cm, bb_gram, pbl_cm, mpasi_bulan, model, who_lookup):
         catatan.append('Tidak ada aturan fuzzy yang aktif untuk data ini. Skor 35 hanya nilai bawaan; gunakan label WHO.')
     if label_ukur is not None and label_ukur != fuzzy_label:
         catatan.append(f'Hasil fuzzy ({fuzzy_label}) berbeda dari standar WHO ({label_ukur}). Ukur ulang anak dan utamakan label WHO.')
+
+    penjelasan = explain(usia, jk, z_tb, z_bb, mpasi, model)
+    if penjelasan:
+        batas = penjelasan['batas_tinggi'] = height_boundary(usia, jk, tb_cm, z_bb, mpasi, model)
+        if batas and batas['dekat']:
+            catatan.append(f"Hasil ini dekat batas. Beda tinggi {batas['selisih']:.1f} cm saja sudah mengubahnya menjadi {batas['menjadi']}. Ukur tinggi sekali lagi.")
 
     # Klasifikasi Risiko berdasarkan Z-Score saat ukur
     if label_ukur == 'Stunting' and z_ukur is not None and z_ukur < -3.0:
@@ -397,6 +505,7 @@ def predict(usia, jk, tb_cm, bb_gram, pbl_cm, mpasi_bulan, model, who_lookup):
         'monitoring': monitoring,
         'rules_fired': len(fired),
         'catatan': catatan,
+        'penjelasan': penjelasan,
     }
 
 
@@ -411,22 +520,114 @@ HISTORY_HEADER = [
 ]
 
 
+# Riwayat disegel berantai: segel tiap baris = SHA-256(segel baris sebelumnya + isi baris), disimpan pada kolom ke-17.
+# Baris yang diubah, disisipkan, atau dihapus di tengah membuat segel tidak cocok. Ini log yang memperlihatkan
+# perubahan, bukan blockchain: tidak ada jaringan atau konsensus, dan orang yang menguasai berkas DAN program dapat
+# menyegel ulang. Karena itu ada TITIK SEGEL: berkas kecil berisi jumlah baris dan segel terakhir, tanpa data anak.
+# Titik segel juga memperlihatkan penghapusan baris terakhir, dan dapat dicap waktu pada blockchain publik
+# (OpenTimestamps, lihat README) sehingga penyegelan ulang diam-diam pun ketahuan.
+CHECKPOINT_PREFIX = 'titik_segel_'
+SEAL_COLUMN = 'segel'
+GENESIS = '0' * 64
+_history_lock = threading.RLock()
+
+
+def _seal(prev, row):
+    return hashlib.sha256((prev + json.dumps(row, ensure_ascii=False)).encode('utf-8')).hexdigest()
+
+
+def _history_rows():
+    """Baris data mentah pada history.csv, tanpa baris judul."""
+    if not os.path.exists(HISTORY_CSV):
+        return []
+    with open(HISTORY_CSV, 'r', newline='', encoding='utf-8') as f:
+        return [r for r in csv.reader(f) if r and r[0].strip().lower() != 'timestamp']
+
+
+def check_history():
+    """Periksa rantai segel. Baris lama tanpa segel boleh ada hanya sebelum baris bersegel yang pertama."""
+    n, prev, sealed, changed = len(HISTORY_HEADER), GENESIS, 0, []
+    rows, chain = _history_rows(), [GENESIS]
+    for i, r in enumerate(rows, 1):
+        seal = r[n] if len(r) > n else ''
+        if seal:
+            sealed += 1
+            if len(r) != n + 1 or seal != _seal(prev, r[:n]):
+                changed.append(i)
+            prev = seal
+        else:
+            if sealed:
+                changed.append(i)
+            prev = _seal(prev, r)
+        chain.append(prev)
+    good, bad = [], []
+    for path in sorted(glob.glob(os.path.join(HISTORY_DIR, CHECKPOINT_PREFIX + '*.json'))):
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                point = json.load(f)
+            ok = 0 < point['baris'] < len(chain) and chain[point['baris']] == point['segel']
+        except (ValueError, KeyError, TypeError):
+            ok = False
+        (good if ok else bad).append(os.path.basename(path))
+    return {'baris': len(rows), 'bersegel': sealed, 'tanpa_segel': len(rows) - sealed, 'berubah': changed,
+            'titik_cocok': good, 'titik_tidak_cocok': bad,
+            'utuh': not changed and not bad, 'segel_terakhir': prev if rows else ''}
+
+
+def write_checkpoint():
+    """Simpan titik segel dan kembalikan jalur berkasnya. None bila riwayat kosong atau tidak utuh."""
+    with _history_lock:
+        state = check_history()
+        if not state['baris'] or not state['utuh']:
+            return None
+        path = os.path.join(HISTORY_DIR, f"{CHECKPOINT_PREFIX}{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.json")
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump({'baris': state['baris'], 'segel': state['segel_terakhir'], 'waktu': datetime.now().isoformat()}, f)
+        return path
+
+
+def reseal_history():
+    """Segel ulang seluruh riwayat setelah koreksi yang sah. Berkas lama dicadangkan lebih dulu."""
+    with _history_lock:
+        rows, n, prev = _history_rows(), len(HISTORY_HEADER), GENESIS
+        if not rows:
+            return 'Riwayat kosong, tidak ada yang disegel.'
+        backup = os.path.join(HISTORY_DIR, f"history_backup_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.csv")
+        shutil.copy2(HISTORY_CSV, backup)
+        tmp = HISTORY_CSV + '.tmp'
+        with open(tmp, 'w', newline='', encoding='utf-8') as f:
+            w = csv.writer(f)
+            w.writerow(HISTORY_HEADER + [SEAL_COLUMN])
+            for r in rows:
+                r = r[:n] if len(r) >= n else ([r[0], ''] + r[1:] if len(r) == n - 1 else r + [''] * (n - len(r)))
+                prev = _seal(prev, r)
+                w.writerow(r + [prev])
+        os.replace(tmp, HISTORY_CSV)
+        for path in glob.glob(os.path.join(HISTORY_DIR, CHECKPOINT_PREFIX + '*.json')):   # tidak berlaku lagi, tetap disimpan
+            os.replace(path, os.path.join(HISTORY_DIR, 'arsip_' + os.path.basename(path)))
+        return f'{len(rows)} baris disegel ulang. Cadangan: {os.path.basename(backup)}'
+
+
 def save_to_history(input_data, result):
-    file_exists = os.path.exists(HISTORY_CSV)
-    with open(HISTORY_CSV, 'a', newline='', encoding='utf-8') as f:
-        writer = csv.writer(f)
-        if not file_exists:
-            writer.writerow(HISTORY_HEADER)
-        writer.writerow([
-            datetime.now().isoformat(),
-            input_data.get('nama', ''),
-            input_data['usia'], input_data['jk'], input_data['tb'],
-            input_data['bb'], input_data['pbl'], input_data['mpasi'],
-            result['z_score_lahir'], result['label_lahir'],
-            result['z_score_ukur'], result['label_ukur'],
-            result['risk_score'], result['priority_flag'],
-            result['fuzzy_label'], result['monitoring'],
-        ])
+    row = [
+        datetime.now().isoformat(),
+        input_data.get('nama', ''),
+        input_data['usia'], input_data['jk'], input_data['tb'],
+        input_data['bb'], input_data['pbl'], input_data['mpasi'],
+        result['z_score_lahir'], result['label_lahir'],
+        result['z_score_ukur'], result['label_ukur'],
+        result['risk_score'], result['priority_flag'],
+        result['fuzzy_label'], result['monitoring'],
+    ]
+    row = ['' if v is None else str(v) for v in row]
+    with _history_lock:
+        new_file = not os.path.exists(HISTORY_CSV) or os.path.getsize(HISTORY_CSV) == 0
+        seal = _seal(check_history()['segel_terakhir'] or GENESIS, row)
+        with open(HISTORY_CSV, 'a', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            if new_file:
+                writer.writerow(HISTORY_HEADER + [SEAL_COLUMN])
+            writer.writerow(row + [seal])
 
 
 def _read_history_df():
@@ -435,6 +636,7 @@ def _read_history_df():
     File history bisa memiliki baris dengan jumlah kolom berbeda:
       - 15 kolom  -> skema lama (tanpa 'nama')
       - 16 kolom  -> skema baru (dengan 'nama' di posisi ke-2)
+      - 17 kolom  -> skema baru ditambah segel (segel diperiksa oleh check_history)
     Setiap baris dipetakan ke skema baru berdasarkan JUMLAH kolomnya, sehingga
     tidak ada data yang bergeser. Baris tanpa nama diberi nilai kosong.
     """
@@ -554,6 +756,10 @@ def auto_retrain(quick=False):
         for need in (RAW_DATASET, os.path.join(PART5_DIR, 'part5_age59.py')):
             if not os.path.exists(need):
                 return False, f"File tidak ditemukan: {os.path.basename(need)}"
+        seal = check_history()
+        if not seal['utuh']:
+            return False, ("Retrain dibatalkan: riwayat pernah diubah di luar aplikasi. "
+                           "Periksa history.csv. Bila perubahannya sah, jalankan: python fuzzymain.py --segel-ulang")
         if PART5_DIR not in sys.path:
             sys.path.insert(0, PART5_DIR)
         import part5_age59 as A59
@@ -639,13 +845,21 @@ def predict_route():
     mpasi_label = next(lab for lab, v in MPASI_OPTIONS if v == d['mpasi'])
     return render_template('result.html', nama=d['nama'], usia=d['usia'], jk=d['jk'],
                            jk_label='Laki-laki' if d['jk'] == 1 else 'Perempuan', tb=d['tb'], bb=d['bb'], pbl=d['pbl'],
-                           mpasi=d['mpasi'], mpasi_label=mpasi_label, result=result)
+                           mpasi=d['mpasi'], mpasi_label=mpasi_label, result=result, max_aturan=MAX_RULES_SHOWN)
 
 
 @app.route('/history')
 def history_page():
     records = get_history()
-    return render_template('history.html', records=records)
+    return render_template('history.html', records=records, segel=check_history())
+
+
+@app.route('/history/titik-segel', methods=['POST'])
+def checkpoint_route():
+    path = write_checkpoint()
+    if path is None:
+        return redirect(url_for('history_page'))
+    return send_file(path, as_attachment=True, mimetype='application/json')
 
 
 @app.route('/retrain', methods=['POST'])
@@ -685,6 +899,9 @@ def api_model_info():
 # MAIN
 # ============================================================================
 if __name__ == '__main__':
+    if '--segel-ulang' in sys.argv:
+        print(reseal_history())
+        sys.exit(0)
     # Bawaan: hanya komputer ini, tanpa debug. Untuk jaringan lain pakai server produksi (gunicorn) di belakang login.
     host, port = os.environ.get('STUNTOR_HOST', '127.0.0.1'), int(os.environ.get('STUNTOR_PORT', '5000'))
     print(f"STUNTOR v2 | model: {MODEL_PATH} | riwayat: {HISTORY_CSV} | http://{host}:{port}")

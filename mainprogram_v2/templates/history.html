@@ -58,6 +58,13 @@
         .stat-card .l { font-size: 11px; font-weight: 600; color: var(--sage-600); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
         .stat-card .v { font-family: var(--font-display); font-size: 30px; font-weight: 500; color: var(--sage-900); line-height: 1; letter-spacing: -0.02em; }
 
+        .seal { background: white; border: 1px solid var(--sage-200); border-radius: 16px; padding: 18px 20px; margin-bottom: 24px; font-size: 14px; color: var(--sage-800); line-height: 1.6; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; align-items: center; }
+        .seal button { font-family: inherit; cursor: pointer; }
+        .seal strong { color: var(--success); }
+        .seal.broken { border-color: var(--critical); background: #fdf3f3; }
+        .seal.broken strong { color: var(--critical); }
+        .seal code { font-size: 13px; color: var(--sage-700); }
+
         .table-wrap { background: white; border: 1px solid var(--sage-100); border-radius: 20px; overflow: hidden; }
         .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; }
@@ -238,6 +245,26 @@
             <div class="stat-card"><div class="l">Ratio Risiko</div><div class="v">{{ '%.0f%%' % (stunting_count / records|length * 100) if records|length > 0 else '0%' }}</div></div>
         </div>
 
+        {% if segel.utuh %}
+        <div class="seal">
+            <div>
+                {% if segel.bersegel %}<strong>Riwayat utuh.</strong> Segel {{ segel.bersegel }} baris cocok{% if segel.titik_cocok %}, begitu juga {{ segel.titik_cocok|length }} titik segel{% endif %}.{% endif %}
+                {% if segel.tanpa_segel %}{{ segel.tanpa_segel }} baris lama belum bersegel.{% endif %}
+                {% if segel.bersegel %}<br>Segel terakhir: <code>{{ segel.segel_terakhir[:16] }}</code>{% endif %}
+            </div>
+            <form method="post" action="/history/titik-segel"><button type="submit" class="nav-btn ghost">Unduh titik segel</button></form>
+        </div>
+        {% else %}
+        <div class="seal broken" role="alert">
+            <div>
+                <strong>Riwayat pernah diubah di luar aplikasi.</strong>
+                {% if segel.berubah %}Segel tidak cocok mulai baris ke-{{ segel.berubah[0] }} dari {{ segel.baris }} di history.csv.{% endif %}
+                {% if segel.titik_tidak_cocok %}Titik segel yang tidak cocok: {{ segel.titik_tidak_cocok|join(', ') }}.{% endif %}
+                Retrain dinonaktifkan sampai berkas diperiksa.
+            </div>
+        </div>
+        {% endif %}
+
         <div class="table-wrap">
             <div class="table-scroll">
                 <table>
@@ -285,7 +312,7 @@
             </a>
 
             <button id="btnRetrain" class="btn btn-retrain"
-                    {% if records|length < 5 %}disabled{% endif %}>
+                    {% if records|length < 5 or not segel.utuh %}disabled{% endif %}>
                 <span class="spinner" aria-hidden="true"></span>
                 <svg class="icon-default" width="14" height="14" viewBox="0 0 16 16" fill="none">
                     <path d="M14 8a6 6 0 11-2-4.47M14 2v3.5h-3.5"

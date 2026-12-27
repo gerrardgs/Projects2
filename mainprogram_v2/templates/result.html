@@ -231,6 +231,28 @@
         .notice-content .t { font-size: 14px; font-weight: 600; color: var(--sage-900); margin-bottom: 4px; }
         .notice-content .d { font-size: 14px; color: var(--sage-700); line-height: 1.6; }
 
+        /* PENJELASAN SKOR */
+        .explain-lead { font-size: 15px; color: var(--sage-800); line-height: 1.6; margin-bottom: 24px; }
+        .explain h4 { font-size: 14px; font-weight: 600; color: var(--sage-900); margin-bottom: 4px; }
+        .explain h4.gap { margin-top: 28px; }
+        .explain .hint { font-size: 13px; color: var(--sage-600); line-height: 1.55; margin-bottom: 14px; }
+        .factor { display: grid; grid-template-columns: 220px 1fr 96px; gap: 16px; align-items: center; padding: 9px 0; font-size: 14px; color: var(--sage-800); }
+        .factor-track { position: relative; height: 14px; background: var(--sage-50); border-radius: 4px; }
+        .factor-track::before { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--sage-300); }
+        .factor-bar { position: absolute; top: 0; bottom: 0; }
+        .factor-bar.up { left: 50%; background: var(--danger); border-radius: 0 4px 4px 0; }
+        .factor-bar.down { right: 50%; background: var(--sage-500); border-radius: 4px 0 0 4px; }
+        .factor-points { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .rules-wrap { overflow-x: auto; margin-top: 28px; }
+        .rules { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+        .rules th { text-align: left; font-size: 12px; font-weight: 600; color: var(--sage-600); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--sage-200); }
+        .rules td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--sage-100); color: var(--sage-800); vertical-align: top; }
+        .rules .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .rules tfoot td { font-weight: 600; color: var(--sage-900); border-bottom: none; }
+        .explain details { margin-top: 20px; font-size: 14px; color: var(--sage-800); }
+        .explain summary { cursor: pointer; font-weight: 600; color: var(--sage-700); }
+        .explain details p { margin-top: 10px; line-height: 1.6; }
+
         /* ACTIONS */
         .actions {
             display: flex; gap: 12px; justify-content: center;
@@ -291,6 +313,10 @@
             .monitoring-verdict { flex-direction: column; padding: 16px; }
             .verdict-text .t { font-size: 15px; }
             .verdict-text .d { font-size: 12px; }
+            .factor { grid-template-columns: 1fr auto; gap: 6px 12px; }
+            .rules { min-width: 0; font-size: 13px; }
+            .rules th:nth-child(3), .rules td:nth-child(3) { display: none; }
+            .factor-track { grid-column: 1 / -1; grid-row: 2; }
             .notice { padding: 16px; gap: 10px; }
             .notice-content .d { font-size: 12px; }
         }
@@ -396,6 +422,77 @@
         </div>
         {% endfor %}
 
+        <!-- PENJELASAN SKOR -->
+        {% set x = result.penjelasan %}
+        {% if x %}
+        {% set top = x.masukan[0] %}
+        <div class="monitoring explain" id="penjelasan">
+            <div class="monitoring-head">
+                <h3>Mengapa skornya {{ result.risk_score }}?</h3>
+                <div class="badge">Explainable AI</div>
+            </div>
+            <p class="explain-lead">
+                {% if top.poin|abs < 0.5 %}
+                Skor ini hampir sama dengan skor anak acuan ({{ x.skor_acuan }}). Tidak ada masukan yang mengubahnya secara berarti.
+                {% else %}
+                Pengaruh terbesar berasal dari <strong>{{ top.nama|lower }}</strong>, yang {{ 'menaikkan' if top.poin > 0 else 'menurunkan' }} skor {{ '%.1f' % top.poin|abs }} poin dibanding anak acuan (skor {{ x.skor_acuan }}).
+                {% endif %}
+            </p>
+
+            <h4>Pengaruh tiap masukan</h4>
+            <p class="hint">Anak acuan berumur dan berjenis kelamin sama, dengan tinggi dan berat tepat di kurva acuan model{% if x.mpasi_diketahui %} dan MP-ASI mulai 6 bulan{% endif %}. Batang ke kanan menaikkan risiko, ke kiri menurunkannya.</p>
+            {% for m in x.masukan %}
+            <div class="factor">
+                <span>{{ m.nama }}</span>
+                <div class="factor-track"><div class="factor-bar {{ 'up' if m.poin > 0 else 'down' }}" data-bar="{{ [m.poin|abs, 100]|min / 2 }}"></div></div>
+                <span class="factor-points">{{ '%+.1f' % m.poin if m.poin|abs >= 0.05 else '0.0' }} poin</span>
+            </div>
+            {% endfor %}
+            {% if not x.mpasi_diketahui %}
+            <p class="hint">MP-ASI tidak diketahui, jadi skor dihitung dari umur, tinggi, dan berat saja.</p>
+            {% endif %}
+
+            {% if x.batas_tinggi %}
+            <h4 class="gap">Seberapa dekat dengan batas</h4>
+            <p class="hint">Dengan umur, berat, dan MP-ASI yang sama, hasil menjadi <strong>{{ x.batas_tinggi.menjadi }}</strong> bila tinggi terukur {{ x.batas_tinggi.tinggi }} cm (beda {{ x.batas_tinggi.selisih }} cm dari {{ tb }} cm).</p>
+            {% endif %}
+
+            <div class="rules-wrap">
+                <h4>Aturan yang menentukan skor</h4>
+                <p class="hint">{{ x.aturan|length }} dari 108 aturan aktif. Skor adalah jumlah kolom paling kanan.</p>
+                <table class="rules">
+                    <thead><tr><th>Jika anak termasuk</th><th class="num">Bobot</th><th class="num">Nilai aturan</th><th class="num">Sumbangan</th></tr></thead>
+                    <tbody>
+                        {% for r in x.aturan[:max_aturan] %}
+                        <tr>
+                            <td>umur {{ r.jika.usia }}, tinggi {{ r.jika.tb }}, berat {{ r.jika.bb }}{% if x.mpasi_diketahui %}, MP-ASI {{ r.jika.mpasi }}{% else %} (aturan MP-ASI {{ r.jika.mpasi }}){% endif %}</td>
+                            <td class="num">{{ r.bobot_persen }}%</td>
+                            <td class="num">{{ r.konsekuen_terlatih }}</td>
+                            <td class="num">{{ '%.2f' % r.sumbangan }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if x.aturan|length > max_aturan %}
+                        <tr>
+                            <td>{{ x.aturan|length - max_aturan }} aturan lain</td>
+                            <td class="num">{{ '%.1f' % x.aturan[max_aturan:]|sum(attribute='bobot_persen') }}%</td>
+                            <td></td>
+                            <td class="num">{{ '%.2f' % x.aturan[max_aturan:]|sum(attribute='sumbangan') }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                    <tfoot><tr><td>Skor akhir</td><td></td><td></td><td class="num">{{ '%.2f' % result.risk_score }}</td></tr></tfoot>
+                </table>
+            </div>
+
+            <details>
+                <summary>Cara membaca dan batasannya</summary>
+                <p>Indeks tinggi {{ '%+.2f' % x.indeks.tb }} dan indeks berat {{ '%+.2f' % x.indeks.bb }} (0 = tepat di kurva acuan model). Indeks ini bukan z-score WHO.</p>
+                <p>Pengaruh masukan dihitung dengan nilai Shapley. Nilai aturan adalah hasil pelatihan dari nilai awal 90, 65, 35, atau 10. Karena pembulatan, jumlahnya dapat selisih beberapa perseratus.</p>
+                <p>Penjelasan ini menunjukkan cara model menghitung skor, bukan penyebab stunting pada anak. Mengubah satu masukan tidak berarti kondisi anak berubah sebesar itu.</p>
+            </details>
+        </div>
+        {% endif %}
+
         <!-- MONITORING -->
         <div class="monitoring">
             <div class="monitoring-head">
@@ -463,6 +560,9 @@
         // Dipisah dari inline-style agar tidak memicu peringatan linter CSS.
         document.querySelectorAll('.meter-fill[data-width]').forEach(function (el) {
             el.style.width = el.getAttribute('data-width') + '%';
+        });
+        document.querySelectorAll('.factor-bar[data-bar]').forEach(function (el) {
+            el.style.width = el.getAttribute('data-bar') + '%';
         });
     </script>
 </body>
